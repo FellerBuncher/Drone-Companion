@@ -12,11 +12,16 @@ adb shell am start -W -n $app/.MainActivity
 shows() {
   for _ in $(seq 40); do
     adb emu geo fix 5.1214 52.0907 > /dev/null
-    adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 && adb shell cat /sdcard/ui.xml > ui.xml && grep -q "$1" ui.xml && return
+    rm -f ui.xml; adb shell rm -f /sdcard/ui.xml
+    adb shell uiautomator dump /sdcard/ui.xml > dump.txt 2>&1 && adb shell cat /sdcard/ui.xml > ui.xml && grep -q "$1" ui.xml && return
     sleep 2
   done
   adb exec-out screencap -p > screen-failed.png
   adb logcat -d "*:W" | grep -E "AndroidRuntime|chromium|companion" | tail -80
+  echo "== Window in front:"; adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
+  echo "== Reading the screen said: $(cat dump.txt)"
+  echo "== Text on the screen:"; grep -oE '(text|content-desc|package)="[^"]+"' ui.xml | sort | uniq -c | head -60 || true
+  echo "== Apps that crashed or hung:"; adb logcat -d | grep -E "ANR in|FATAL EXCEPTION|Process: " | head -20 || true
   echo "FAILED: the screen does not show: $1"
   exit 1
 }
