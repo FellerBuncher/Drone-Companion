@@ -78,6 +78,11 @@ await check("GPS and compass", {}, async ({ page, verdict, shot }) => {
   await page.click("[data-tab=map]"); await page.clock.runFor(1000); await shot("phone-map");
   await page.click("[data-tab=spots]"); await page.click("[data-check]"); await verdict(); assert.doesNotMatch(await page.textContent("#now"), /You face [NESW]/); assert.equal(await turn(), "rotate(0deg)");
 });
+await check("update message is visible", {}, async ({ page, verdict }) => {
+  await verdict(); await page.click("#drone"); await page.click("[data-act=update]"); assert.equal(await page.isVisible("#settings"), false);
+  await page.evaluate(() => companion.onUpdate("ready", "9.9.9")); assert.match(await page.textContent("#update"), /Version 9\.9\.9 is ready/); await page.click("[data-act=install]", { trial: true });
+  assert.match(await page.textContent("#drone"), /DJI Mini 4 Pro/);
+});
 await check("no-fly zone", { zones: [zone("Z", "Airport zone", "PROHIBITED", AT[1], AT[0], 2000)] }, async ({ page, verdict, shot }) => { assert.equal(await verdict(), "Do not fly here now"); assert.match(await page.textContent(".verdict"), /No-fly zone/); await page.click("[data-tab=map]"); await page.clock.runFor(1000); await shot("phone-zone"); });
 await check("too much wind", { gust: 14 }, async ({ page, verdict }) => { assert.equal(await verdict(), "Do not fly here now"); assert.match(await page.textContent(".verdict"), /Too much wind/); });
 await check("heavy old drone in town", { drone: { name: "Phantom 4", cls: "none", grams: 1388, camera: true, wind: 10 } }, async ({ page, verdict }) => { assert.equal(await verdict(), "Do not fly here now"); assert.match(await page.textContent("#now"), /Too close to buildings/); });

@@ -423,7 +423,10 @@ const acts = {
     box.addEventListener("close", () => { if (box.returnValue !== "spot") return; mySpots = [...mySpots, { name: $("p-name").value.trim(), tip: $("p-note").value.trim(), label: "Your spot", at: [point.lat, point.lon] }]; store.set("spots", mySpots); render(); }, { once: true });
   },
   untick() { store.set("ticks", {}); render(); },
-  update() { native?.checkUpdate(); },
+  update() {
+    if (settings.drone) $("settings").close("cancel"); // the answer appears at the top of the page, behind this window
+    native?.checkUpdate();
+  },
   install() { native?.installUpdate(); },
 };
 document.addEventListener("click", e => {
