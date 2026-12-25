@@ -1,0 +1,2 @@
+{ "name": "drone-companion", "private": true, "type": "module",
+  "scripts": { "test": "node --test tests/logic.test.js", "test:ui": "node tests/ui.mjs" } }
