@@ -54,8 +54,8 @@ jobs:
             KEYSTORE_PASSWORD="$(printf %s "$KEYSTORE_PASSWORD" | tr -d '\r\n')"
             if [ -z "$KEYSTORE_PASSWORD" ]; then
               echo "::error::The secret ANDROID_KEYSTORE_PASSWORD is missing or empty."; exit 1
-            elif ! openssl pkcs12 -in "$KEYSTORE_FILE" -passin env:KEYSTORE_PASSWORD -noout 2> "$RUNNER_TEMP/key.txt"; then
-              if grep -qi "mac verify\|invalid password" "$RUNNER_TEMP/key.txt"; then
+            elif ! LC_ALL=C keytool -list -keystore "$KEYSTORE_FILE" -storepass:env KEYSTORE_PASSWORD > "$RUNNER_TEMP/key.txt" 2>&1; then
+              if grep -qi "password was incorrect" "$RUNNER_TEMP/key.txt"; then
                 echo "::error::ANDROID_KEYSTORE_PASSWORD does not open the key in ANDROID_KEYSTORE_BASE64. The two do not belong together."
               else
                 echo "::error::ANDROID_KEYSTORE_BASE64 is not a complete PKCS12 key file ($(stat -c %s "$KEYSTORE_FILE") bytes)."
