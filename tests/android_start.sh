@@ -39,5 +39,26 @@ adb shell input keyevent KEYCODE_ENTER
 shows "What we checked"
 sleep 25
 adb exec-out screencap -p > screen-now.png
-adb logcat -d | grep -E "FATAL EXCEPTION|Uncaught" && { echo "FAILED: errors in the log"; exit 1; }
+
+# The log holds errors of every app on the system. Ours are: lines of our process, crashes of our app,
+# and errors that Android's services report back to our app.
+uid="$(adb shell pm list packages -U $app | tr -d '\r' | sed -n 's/.*uid://p')"
+pid="$(adb shell pidof $app | tr -d '\r')"
+[ -n "$uid" ] && [ -n "$pid" ] || { echo "FAILED: the app is not running any more"; exit 1; }
+adb logcat -d | tr -d '\r' > log.txt
+python3 - "$uid" "$pid" "$app" <<'P'
+import re, sys
+uid, pid, app = sys.argv[1:]
+lines, ours, others = open("log.txt", errors="replace").read().splitlines(), [], []
+for i, line in enumerate(lines):
+    if not re.search("FATAL EXCEPTION|Uncaught", line):
+        continue
+    near = "\n".join(lines[i:i + 12])
+    mine = (re.match(r"\S+ \S+ +(\d+)", line) or [0, ""])[1] == pid or f"UID {uid}." in line or f"Process: {app}," in near
+    (ours if mine else others).append(near)
+print(f"Our app is UID {uid}, process {pid}. Errors: {len(ours)} ours, {len(others)} of others.")
+for text in ours or others[:2]:
+    print(text, "\n")
+sys.exit("FAILED: errors in the log" if ours else 0)
+P
 echo "The app starts and shows a result"

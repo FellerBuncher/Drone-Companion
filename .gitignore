@@ -3,3 +3,6 @@ build/
 local.properties
 node_modules/
 package-lock.json
+ui.xml
+log.txt
+screen-*.png
