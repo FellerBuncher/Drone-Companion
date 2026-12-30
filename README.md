@@ -69,3 +69,7 @@ personal use, but a widely used app needs its own.
 
 The app is a page in `app/src/main/assets` with a small Android shell around it. `npm test` checks the logic, `node tests/ui.mjs`
 drives the page in a browser (needs Playwright), and `node tests/live.mjs` asks the real services.
+
+## License
+
+Free to use, but not to change: see [LICENSE](LICENSE). Parts made by others keep their own licences.
